@@ -154,7 +154,7 @@ export function Projects() {
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <h2 className="text-display text-paper-50">Selected work</h2>
               <p className="max-w-md text-[15px] leading-relaxed text-paper-500">
-                SQL pipelines, BI reports, ML systems and deployed NLP apps.{' '}
+                Live data pipelines, SQL and BI analysis, ML systems and deployed apps.{' '}
                 <span className="hidden lg:inline">Hover a frame to develop it.</span>
                 <span className="lg:hidden">Each frame develops as you scroll.</span>
               </p>

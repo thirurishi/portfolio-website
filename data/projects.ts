@@ -6,7 +6,7 @@ export interface ProjectData {
   /** Headline number shown on the film frame (counts up when visible) */
   metric?: { value: number; decimals?: number; prefix?: string; suffix?: string; label: string };
   /** Frame artwork style and the colour it develops into */
-  art?: 'cohort' | 'ensemble' | 'gauge' | 'pipeline' | 'schema' | 'trend';
+  art?: 'cohort' | 'ensemble' | 'gauge' | 'pipeline' | 'schema' | 'trend' | 'route' | 'arrondissements';
   tint?: string;
   description: string;
   overview: string;
@@ -30,6 +30,111 @@ export interface ProjectData {
 }
 
 export const projectsData: ProjectData[] = [
+  {
+    slug: 'paris-velib-operations-intelligence',
+    metric: { value: 6.7, decimals: 1, suffix: 'M+', label: 'live station records collected' },
+    art: 'route',
+    tint: '#a3e635',
+    title: 'Paris Vélib’ Operations Intelligence',
+    context: 'Live data · Forecasting · Optimisation',
+    description:
+      'Which Vélib’ stations will run empty or full in the next 2 hours, and where should the trucks go first? A live pipeline, LightGBM forecasts and OR-Tools routing, deployed as a Streamlit app.',
+    overview:
+      'An end-to-end system built on live open data. It has collected the state of about 1,500 Vélib’ stations every 15 minutes since 5 November 2026, together with Paris weather. DuckDB SQL turns the snapshots into analysis tables, LightGBM forecasts bikes and the risk of running empty or full, and Google OR-Tools plans the rebalancing trucks. The results are served in a live Streamlit app.',
+    problem:
+      'At rush hour, residential stations run out of bikes while business-district stations fill up, so riders cannot take or return a bike. The operator has few trucks, so the order of visits matters.',
+    objective:
+      'Predict which stations will have a problem soon, then turn that forecast into a truck plan and measure how much it helps compared with simpler strategies.',
+    input:
+      'Vélib’ Métropole GBFS open data (station status every 15 minutes), Open-Meteo weather, and French public and school holidays. Vélib’ publishes station counts, not trips, so demand is inferred from changes in counts.',
+    stack: ['Python', 'SQL', 'LightGBM', 'OR-Tools'],
+    techStack: ['Python', 'pandas', 'DuckDB', 'SQL', 'Parquet', 'LightGBM', 'SHAP', 'OR-Tools', 'Streamlit', 'pydeck', 'GitHub Actions', 'Docker', 'Pytest'],
+    workflow: [
+      'Collect: a GitHub Actions job saves a validated snapshot of every station each 15 minutes and restarts itself',
+      'Transform: DuckDB SQL models build hourly, reliability, area, weather and data-quality tables',
+      'Forecast: LightGBM predicts bikes at +1h and +2h, and the probability of running empty or full within 2 hours',
+      'Explain: SHAP shows what drives each forecast',
+      'Optimise: OR-Tools plans truck routes with capacity, shift length and optional stops',
+      'Serve: Streamlit app with a live risk map, station forecasts and the truck plan'
+    ],
+    results:
+      'On a one-week time-based test, LightGBM predicts bikes 2 hours ahead with an average error of 2.1 bikes, 18% better than assuming nothing changes. In a backtest on 32 weekday slots, forecast-based truck routes prevented about 66% more empty or full station-hours than visiting the same at-risk stations in random order.',
+    highlights: [
+      '49 days of data at 97% average coverage (as of 23 December 2026)',
+      'Empty-station alerts: 76% precision, against 50% for a simple “2 bikes or fewer” rule, with lower recall (58% against 77%)',
+      'The worst 20 of about 1,500 stations cause 9.6% of all empty-station hours',
+      'Weekday daytime activity is 8% lower when it rains',
+      'Nightly rebuild, weekly retraining, automated tests and CI'
+    ],
+    impact:
+      'Shows the full path from raw live data to an operational decision: not only which stations are at risk, but which ones a small truck fleet should visit first and what that is expected to prevent.',
+    screenshots: [],
+    challenges:
+      'Collecting reliably every 15 minutes on free infrastructure, and staying honest about the optimiser. With only 3 trucks, a simple greedy rule did as well as OR-Tools (29% against 28% of problem-hours prevented), so the gain comes from ranking stops by forecast risk, not from the solver. The truck model is also simplified: straight-line distances and one assumed depot.',
+    learnings: [
+      'A strong simple baseline shows where the value really comes from',
+      'Time-based splits are essential when the model will be used on the future',
+      'Precision and recall need to be read together before trusting an alert',
+      'A live pipeline needs data-quality checks as much as it needs a model'
+    ],
+    links: [
+      { label: 'Live demo', href: 'https://velib-ops-thiru.streamlit.app/', variant: 'default' },
+      { label: 'GitHub', href: 'https://github.com/thirurishi/paris-velib-operations-intelligence', variant: 'ghost' }
+    ]
+  },
+
+  {
+    slug: 'paris-real-estate-intelligence',
+    metric: { value: 140425, label: 'apartment sales analysed' },
+    art: 'arrondissements',
+    tint: '#fb923c',
+    title: 'Paris Real Estate Intelligence',
+    context: 'Geospatial analytics · Price model',
+    description:
+      'What drives apartment prices in Paris? Five years of official sales data cleaned in SQL, mapped by arrondissement, modelled with XGBoost and SHAP, and presented in a Power BI dashboard.',
+    overview:
+      'An analysis of 140,425 apartment sales in Paris from 2021 to 2025, based on the French DVF open data. I cleaned the data step by step in DuckDB SQL, answered eight business questions, added distance to the metro and to the city centre, trained a price model explained with SHAP, and built a four-page Power BI dashboard on a star schema.',
+    problem:
+      'Raw DVF data is easy to misread: one sale can cover several rows (flat, cellar, parking) with the full price repeated on each. Without careful cleaning, any price per m² is wrong.',
+    objective:
+      'Explain what drives prices, show how each arrondissement has moved since 2021, and compare actual prices with what a model predicts.',
+    input:
+      'DVF géolocalisées (DGFiP / Etalab), Paris, 2021–2025: 207,365 sales reduced to 140,425 clean apartment sales. Arrondissement boundaries from opendata.paris.fr and stations from Île-de-France Mobilités.',
+    stack: ['SQL', 'Python', 'XGBoost', 'Power BI'],
+    techStack: ['DuckDB', 'SQL', 'Python', 'pandas', 'GeoPandas', 'scikit-learn', 'XGBoost', 'SHAP', 'Folium', 'Power BI', 'DAX'],
+    workflow: [
+      'Cleaning funnel in DuckDB SQL, one rule at a time, with the number of sales removed at each step',
+      'Seven business questions in SQL using window functions, rolling medians and PIVOT',
+      'Geospatial features: distance to the nearest station and to the centre, in Lambert-93',
+      'Four models compared, trained on 2021–2024 and tested on 2025 sales',
+      'SHAP to explain location, size and metro effects',
+      'Power BI dashboard: star schema, DAX time intelligence and a custom arrondissement map'
+    ],
+    results:
+      'The median price fell 11% from 2021 to 2024 (10,897 to 9,659 €/m²), then rose 1.2% in 2025. XGBoost predicts 2025 prices with an average error of 1,592 €/m², 15% lower than using the arrondissement median.',
+    highlights: [
+      'All 20 arrondissements are below 2021 levels, from −1.8% (4th) to −13.6% (19th)',
+      'Sales volume recovered 16% in 2025, after a 2024 low 26% below 2022',
+      'Location moves the predicted price by about 19% on average, distance to the metro by only 0.5%',
+      'Price per m² is U-shaped: 35–50 m² flats are the cheapest per m²',
+      '74% of 2025 sales predicted within 20% of the real price'
+    ],
+    impact:
+      'Turns a complex public dataset into a clear view of the Paris market: where prices fell most, where they held, and which factors matter to a buyer or an analyst.',
+    screenshots: [],
+    challenges:
+      'Handling repeated prices and sales with several flats without losing too much data, and accepting the limits of the source. DVF does not record floor, condition, view or energy rating, which caps the model at an R² of 0.44.',
+    learnings: [
+      'A visible cleaning funnel makes every later number easier to trust',
+      'A random split would leak future sales into the model, so time-based testing matters',
+      'A null result, such as almost no metro effect, is still a useful finding',
+      'Publishing only aggregates and blurred coordinates respects the people behind the data'
+    ],
+    links: [
+      { label: 'GitHub', href: 'https://github.com/thirurishi/paris-real-estate-intelligence', variant: 'ghost' }
+    ]
+  },
+
   {
     slug: 'repeat-purchase-recovery',
     metric: { value: 93358, label: 'customers analysed' },

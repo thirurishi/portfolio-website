@@ -22,7 +22,7 @@ const pop: Variants = {
 /**
  * Abstract "photograph" for each project, drawn in SVG from what the project
  * actually does (cohort triangle, model ensemble, ATS gauge, pipeline, star
- * schema, sales trend). Rendered in the project's tint; the parent frame keeps
+ * schema, sales trend, truck route, arrondissement prices). Rendered in the project's tint; the parent frame keeps
  * it black-and-white until it develops.
  */
 export function FrameArt({ art, tint }: { art: Art; tint: string }) {
@@ -42,6 +42,8 @@ export function FrameArt({ art, tint }: { art: Art; tint: string }) {
       {art === 'pipeline' && <Pipeline />}
       {art === 'schema' && <Schema />}
       {art === 'trend' && <Trend />}
+      {art === 'route' && <Route />}
+      {art === 'arrondissements' && <Arrondissements />}
     </motion.svg>
   );
 }
@@ -190,6 +192,49 @@ function Trend() {
       />
       <motion.circle custom={9} variants={pop} cx="355" cy="40" r="6" fill="currentColor" />
       <motion.path custom={3} variants={draw} d="M30 240 H 380" stroke="currentColor" strokeOpacity="0.4" fill="none" />
+    </g>
+  );
+}
+
+function Route() {
+  // Stations on a map: ring = capacity, fill = bikes available. The truck route links the ones at risk.
+  const stations = [
+    { x: 60, y: 60, f: 0.15 }, { x: 120, y: 125, f: 0.9 }, { x: 165, y: 50, f: 0.55 }, { x: 205, y: 165, f: 0.1 },
+    { x: 255, y: 90, f: 0.95 }, { x: 310, y: 45, f: 0.45 }, { x: 345, y: 125, f: 0.12 }, { x: 290, y: 190, f: 0.6 },
+    { x: 95, y: 195, f: 0.5 }, { x: 370, y: 205, f: 0.4 }, { x: 25, y: 140, f: 0.6 }
+  ];
+  return (
+    <g stroke="currentColor">
+      <motion.path custom={0} variants={draw} d="M0 178 C 90 95, 150 95, 215 128 S 330 235, 400 165" fill="none" strokeOpacity="0.16" strokeWidth="16" />
+      <motion.path custom={2} variants={draw} d="M60 60 L 120 125 L 205 165 L 255 90 L 345 125" fill="none" strokeWidth="2.5" />
+      {stations.map((s, i) => (
+        <motion.g key={`${s.x}-${s.y}`} custom={i} variants={pop}>
+          <circle cx={s.x} cy={s.y} r="13" fill="#0b0a09" strokeWidth="1.5" strokeOpacity="0.8" />
+          <circle cx={s.x} cy={s.y} r={Math.round(11 * Math.sqrt(s.f) * 10) / 10} fill="currentColor" fillOpacity="0.55" stroke="none" />
+        </motion.g>
+      ))}
+    </g>
+  );
+}
+
+function Arrondissements() {
+  // Median €/m² in 2025 for the 1st to 20th arrondissements, from the project data.
+  const prices = [12111, 11167, 12001, 12844, 11800, 14224, 14111, 12105, 10895, 9355, 10000, 9059, 8653, 9477, 9515, 10952, 10143, 8900, 8062, 8387];
+  return (
+    <g>
+      {prices.map((p, i) => {
+        const strength = (p - 8062) / (14224 - 8062);
+        const h = Math.round(p / 105);
+        return (
+          <motion.g key={i} custom={i} variants={pop}>
+            <rect x={12 + i * 19} y={145 - h} width="14" height={h} fill="currentColor" fillOpacity={Math.round((0.18 + strength * 0.72) * 100) / 100} />
+            <text x={19 + i * 19} y="158" textAnchor="middle" fill="currentColor" fontSize="8" fontFamily="monospace" opacity="0.8">
+              {i + 1}
+            </text>
+          </motion.g>
+        );
+      })}
+      <motion.path custom={3} variants={draw} d="M8 145 H 392" stroke="currentColor" strokeOpacity="0.4" fill="none" />
     </g>
   );
 }
