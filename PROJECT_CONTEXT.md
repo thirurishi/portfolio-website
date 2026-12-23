@@ -138,7 +138,9 @@ Global ambient effects (3 pulsing gradient blobs) are fixed behind all content i
 | `/projects` | `app/projects/page.tsx` | Server component — lists all projects |
 | `/projects/[slug]` | `app/projects/[slug]/page.tsx` | Statically generated (SSG) via `generateStaticParams` |
 
-The 6 project slugs that get pre-generated:
+The 8 project slugs that get pre-generated:
+- `paris-velib-operations-intelligence`
+- `paris-real-estate-intelligence`
 - `repeat-purchase-recovery`
 - `fake-news`
 - `ai-resume-job-match-analyzer`
